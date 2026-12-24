@@ -2,32 +2,50 @@
   "topics": [
     {
       "id": "quebec-data",
-      "name": "Quebec Data"
+      "name": {
+        "en": "Quebec Data",
+        "fr": "Données Québec"
+      }
     },
     {
       "id": "health",
-      "name": "Health"
+      "name": {
+        "en": "Health",
+        "fr": "Santé"
+      }
     },
     {
       "id": "app-store",
-      "name": "App Store"
+      "name": {
+        "en": "App Store",
+        "fr": "Magasin d'applications"
+      }
     },
     {
       "id": "application-externe",
-      "name": "Application externe"
+      "name": {
+        "en": "External apps",
+        "fr": "Application externe"
+      }
     }
   ],
   "apps": [
     {
       "id": "neige-essence-quebec",
-      "name": "Neige et essence",
+      "name": {
+        "en": "Snow & Gas",
+        "fr": "Neige et essence"
+      },
       "url": "https://neige-essence-quebec.netlify.app/",
       "topic": "quebec-data",
       "color": "#12324a"
     },
     {
       "id": "suivi-tension",
-      "name": "Suivi Tension",
+      "name": {
+        "en": "Blood Pressure",
+        "fr": "Suivi Tension"
+      },
       "url": "https://eddykambohtw.github.io/suivi-tension/",
       "topic": "health",
       "color": "#b3362f"

@@ -8,6 +8,7 @@
 ## Add a new app for everyone
 Edit `apps.json` on GitHub (pencil icon), add one line under "apps", commit:
   { "id": "my-new-app", "name": "My New App", "url": "https://...", "topic": "tools" }
+Names can be in two languages: "name": { "fr": "Santé", "en": "Health" } (works for apps and topics).
 Optional: "color": "#2a5bd7", "icon": "https://.../icon-192.png"
 To add a group, add a line under "topics": { "id": "travel", "name": "Travel" }
 Every user sees the change the next time they open the hub, with a "New" badge.
