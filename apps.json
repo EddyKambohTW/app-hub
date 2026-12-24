@@ -63,6 +63,16 @@
       "url": "https://sante.handled.tools/",
       "topic": "application-externe",
       "color": "#2a5bd7"
+    },
+    {
+      "id": "horaire-collecte",
+      "name": {
+        "fr": "Horaire Collecte",
+        "en": "Collect Hour"
+      },
+      "url": "https://horairecollecte.ca/",
+      "topic": "application-externe",
+      "color": "#3f7d20"
     }
   ]
 }
