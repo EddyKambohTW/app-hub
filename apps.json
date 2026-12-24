@@ -11,6 +11,10 @@
     {
       "id": "app-store",
       "name": "App Store"
+    },
+    {
+      "id": "application-externe",
+      "name": "Application externe"
     }
   ],
   "apps": [
@@ -34,6 +38,13 @@
       "url": "https://play.google.com/store/apps/details?id=ca.presencecalculator.app",
       "topic": "app-store",
       "color": "#3f7d20"
+    },
+    {
+      "id": "boussole-sante",
+      "name": "Boussole Santé",
+      "url": "https://sante.handled.tools/",
+      "topic": "application-externe",
+      "color": "#2a5bd7"
     }
   ]
 }
