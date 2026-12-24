@@ -1,10 +1,39 @@
 {
   "topics": [
-    { "id": "quebec-data", "name": "Quebec Data" },
-    { "id": "health", "name": "Health" }
+    {
+      "id": "quebec-data",
+      "name": "Quebec Data"
+    },
+    {
+      "id": "health",
+      "name": "Health"
+    },
+    {
+      "id": "app-store",
+      "name": "App Store"
+    }
   ],
   "apps": [
-    { "id": "neige-essence-quebec", "name": "Neige et essence", "url": "https://neige-essence-quebec.netlify.app/", "topic": "quebec-data", "color": "#12324a" },
-    { "id": "suivi-tension", "name": "Suivi Tension", "url": "https://eddykambohtw.github.io/suivi-tension/", "topic": "health", "color": "#b3362f" }
+    {
+      "id": "neige-essence-quebec",
+      "name": "Neige et essence",
+      "url": "https://neige-essence-quebec.netlify.app/",
+      "topic": "quebec-data",
+      "color": "#12324a"
+    },
+    {
+      "id": "suivi-tension",
+      "name": "Suivi Tension",
+      "url": "https://eddykambohtw.github.io/suivi-tension/",
+      "topic": "health",
+      "color": "#b3362f"
+    },
+    {
+      "id": "presence-calculator",
+      "name": "Presence Calculator",
+      "url": "https://play.google.com/store/apps/details?id=ca.presencecalculator.app",
+      "topic": "app-store",
+      "color": "#3f7d20"
+    }
   ]
 }
