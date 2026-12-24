@@ -1,0 +1,10 @@
+{
+  "topics": [
+    { "id": "quebec-data", "name": "Quebec Data" },
+    { "id": "health", "name": "Health" }
+  ],
+  "apps": [
+    { "id": "neige-essence-quebec", "name": "Neige et essence", "url": "https://neige-essence-quebec.netlify.app/", "topic": "quebec-data", "color": "#12324a" },
+    { "id": "suivi-tension", "name": "Suivi Tension", "url": "https://eddykambohtw.github.io/suivi-tension/", "topic": "health", "color": "#b3362f" }
+  ]
+}

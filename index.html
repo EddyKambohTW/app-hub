@@ -46,6 +46,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .editing .ico{animation:jig .25s ease-in-out infinite alternate}
 @keyframes jig{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
 @media (prefers-reduced-motion:reduce){.editing .ico{animation:none}}
+.ico img{width:100%;height:100%;border-radius:inherit;object-fit:cover}
+.new{position:absolute;top:-6px;left:calc(50% + 14px);background:var(--accent);color:var(--accent-fg);font-size:.62rem;font-weight:700;padding:2px 6px;border-radius:999px}
 .add .ico{background:transparent;border:2px dashed var(--line);color:var(--muted);box-shadow:none}
 .note{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
 .empty{color:var(--muted);padding:24px 0}
@@ -86,24 +88,31 @@ textarea.field{min-height:150px;font:12px/1.4 ui-monospace,monospace}
 
 <script>
 const COLORS=["#0f6b66","#2a5bd7","#7a3fc8","#c2410c","#b3362f","#3f7d20","#a16207","#334155"];
-const SAMPLE={example:true,topics:[{id:"work",name:"Work"},{id:"money",name:"Money"},{id:"daily",name:"Daily"}],
- apps:[
-  {id:"a1",name:"Outlook",url:"https://outlook.office.com",topic:"work",color:"#2a5bd7"},
-  {id:"a2",name:"Power Apps",url:"https://make.powerapps.com",topic:"work",color:"#7a3fc8"},
-  {id:"a3",name:"Tableau",url:"https://online.tableau.com",topic:"work",color:"#c2410c"},
-  {id:"a4",name:"Presence Calc",url:"https://example.com",topic:"daily",color:"#b3362f"},
-  {id:"a5",name:"Budget",url:"https://example.com",topic:"money",color:"#3f7d20"},
-  {id:"a6",name:"Exchange",url:"https://example.com",topic:"money",color:"#a16207"},
-  {id:"a7",name:"Weather",url:"https://example.com",topic:"daily",color:"#0f6b66"},
-  {id:"a8",name:"Maps",url:"https://maps.google.com",topic:"daily",color:"#334155"}]};
-const KEY="apphub.v1";
-let data, current="all", editing=false;
-function load(){try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){}return structuredClone(SAMPLE)}
-function save(){data.example=false;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
-data=load();
+const KEY="apphub.v1", OKEY="apphub.official", SKEY="apphub.seen";
+let data, mine, official={topics:[],apps:[]}, seen=null, current="all", editing=false;
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// mine = apps and topics this person added; official = the list in apps.json that you control
+function merge(){
+  const ot=official.topics.map(t=>({...t,o:true})), ids=new Set(ot.map(t=>t.id));
+  data={topics:[...ot,...mine.topics.filter(t=>!ids.has(t.id))],
+        apps:[...official.apps.map(a=>({...a,o:true,isNew:seen!==null&&!seen.includes(a.id)})),...mine.apps]};
+}
+function save(){mine={topics:data.topics.filter(t=>!t.o),apps:data.apps.filter(a=>!a.o)};ls.set(KEY,mine)}
+mine=ls.get(KEY,{topics:[],apps:[]});mine.topics=(mine.topics||[]).filter(t=>!t.o);mine.apps=(mine.apps||[]).filter(a=>!a.o);
+official=ls.get(OKEY,official);seen=ls.get(SKEY,null);merge();
+async function refreshOfficial(){
+  try{const r=await fetch("apps.json",{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();
+    official={topics:j.topics||[],apps:(j.apps||[]).map((a,i)=>({id:a.id||"o-"+(a.url||i),color:a.color||COLORS[i%COLORS.length],...a}))};
+    ls.set(OKEY,official);
+  }catch(e){}
+  if(seen===null)seen=official.apps.map(a=>a.id); // first visit: nothing is "new"
+  merge();fromHash();
+  ls.set(SKEY,[...new Set([...seen,...official.apps.map(a=>a.id)])]);
+}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const initials=n=>n.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"?";
+const ico=a=>`<span class="ico" style="background:${a.color}">${a.icon?`<img src="${esc(a.icon)}" alt="">`:esc(initials(a.name))}</span>${a.isNew?`<span class="new">New</span>`:""}`;
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"topic";
 function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,1800)}
 
@@ -130,16 +139,16 @@ function render(){
   for(const g of groups){
     const apps=data.apps.filter(a=>a.topic===g.id&&match(a));
     if(!apps.length&&!editing)continue;
-    html+=`<section class="section"><h2>${esc(g.name)}${editing&&current!=="all"?` · <a href="#" data-deltopic="${g.id}" style="color:var(--danger)">delete topic</a>`:""}</h2><div class="grid ${editing?"editing":""}">`;
-    for(const a of apps)html+=`<div class="tile">${editing
-      ?`<button class="tile" type="button" data-edit="${a.id}"><span class="ico" style="background:${a.color}">${esc(initials(a.name))}</span><span class="lbl">${esc(a.name)}</span></button><button class="del" type="button" data-del="${a.id}" aria-label="Remove ${esc(a.name)}">×</button>`
-      :`<a class="tile" href="${esc(a.url)}" target="_blank" rel="noopener"><span class="ico" style="background:${a.color}">${esc(initials(a.name))}</span><span class="lbl">${esc(a.name)}</span></a>`}</div>`;
+    html+=`<section class="section"><h2>${esc(g.name)}${editing&&current!=="all"&&!g.o?` · <a href="#" data-deltopic="${g.id}" style="color:var(--danger)">delete topic</a>`:""}</h2><div class="grid ${editing?"editing":""}">`;
+    for(const a of apps)html+=`<div class="tile">${editing&&!a.o
+      ?`<button class="tile" type="button" data-edit="${a.id}">${ico(a)}<span class="lbl">${esc(a.name)}</span></button><button class="del" type="button" data-del="${a.id}" aria-label="Remove ${esc(a.name)}">×</button>`
+      :`<a class="tile" href="${esc(a.url)}" target="_blank" rel="noopener">${ico(a)}<span class="lbl">${esc(a.name)}</span></a>`}</div>`;
     if(editing)html+=`<button class="tile add" type="button" data-add="${g.id}"><span class="ico">+</span><span class="lbl">Add app</span></button>`;
     html+=`</div></section>`;
   }
   $("#main").innerHTML=html||`<p class="empty">${q?"No apps match that search.":"No apps here yet. Tap Edit, then Add app."}</p>`;
   $("#editBtn").textContent=editing?"Done":"Edit";
-  $("#note").textContent=data.example?"These are example apps. Tap Edit to replace them with your own.":
+  $("#note").textContent=editing?"Built-in apps come from the hub owner and can't be changed here. Tap + to add your own.":
     (topic?`Tip: open this page and use “Add to Home Screen” to get a ${topic.name} hub icon.`:"Tip: pick a topic, then “Add to Home Screen” to get a hub icon for just that topic.");
 }
 
@@ -200,15 +209,15 @@ function confirmDeleteTopic(id){
     save();close();current="all";history.replaceState(null,"",location.pathname);render();toast("Topic deleted")};
 }
 function backupSheet(){
-  const json=JSON.stringify({topics:data.topics,apps:data.apps},null,1);
+  const json=JSON.stringify(mine,null,1);
   const f=sheet(`<h3>Backup and restore</h3><p style="margin:0;color:var(--muted);font-size:.85rem">Copy this to move your hub to another phone or browser. To restore, paste a backup and tap Restore.</p>
     <textarea class="field" id="bak" spellcheck="false">${esc(json)}</textarea>
     <div class="row"><button class="btn" type="button" id="copyB">Copy</button><button class="btn" type="button" data-close>Close</button><button class="btn primary" type="submit">Restore</button></div>`);
   $("#copyB").onclick=()=>{const ta=$("#bak");navigator.clipboard?.writeText(ta.value).then(()=>toast("Copied"),()=>{ta.select();toast("Selected. Copy it manually")})??(ta.select(),toast("Selected. Copy it manually"))};
   f.onsubmit=e=>{e.preventDefault();try{const d=JSON.parse($("#bak").value);if(!Array.isArray(d.topics)||!Array.isArray(d.apps))throw 0;
-    data={topics:d.topics,apps:d.apps};save();close();fromHash();toast("Restored")}catch(_){toast("That backup isn't valid JSON from App Hub")}};
+    mine={topics:d.topics,apps:d.apps};ls.set(KEY,mine);merge();close();fromHash();toast("Restored")}catch(_){toast("That backup isn't valid JSON from App Hub")}};
 }
-fromHash();
+fromHash();refreshOfficial();
 if("serviceWorker" in navigator&&location.protocol==="https:"&&!location.hostname.endsWith("claude.ai")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 </script>
 </body></html>
