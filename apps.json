@@ -73,6 +73,16 @@
       "url": "https://horairecollecte.ca/",
       "topic": "application-externe",
       "color": "#3f7d20"
+    },
+    {
+      "id": "sorties-fin-de-semaine",
+      "name": {
+        "fr": "Sorties de fin de semaine",
+        "en": "Weekend outings"
+      },
+      "url": "https://sorties-fin-de-semaine.netlify.app/",
+      "topic": "quebec-data",
+      "color": "#7a3fc8"
     }
   ]
 }
